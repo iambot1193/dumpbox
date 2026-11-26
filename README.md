@@ -13,7 +13,7 @@ Despeje texto solto (ou o print de uma lista), a IA cataloga. Notas viram itens 
 - **Visão:** print de checklist → `qwen2.5vl:3b` lê linhas e marcas → o que já existe é fechado, o resto vira item. Avaliado em checklists gerados por script.
 - **Avaliação reproduzível:** harness de texto e de visão com dataset público sintético; decisões de prompt medidas (tabelas abaixo).
 - **RAG local medido:** busca híbrida (embedding `paraphrase-multilingual` no SQLite + palavras exatas), recall@5 100% e recusa "não achei" 3/3 sem id inventado.
-- **Um núcleo, vários canais:** Telegram (long polling, sem expor o PC) e WhatsApp (Evolution ou Cloud API com HMAC) chamam o mesmo `canais/base.tratar`; lembretes chegam com o app fechado.
+- **Um núcleo, vários canais:** Telegram (long polling, sem expor o PC) e WhatsApp (Evolution ou Cloud API com HMAC; recebimento testado com a API oficial da Meta) chamam o mesmo `canais/base.tratar`; lembretes chegam com o app fechado.
 - **Exe para PC sem nada instalado:** baixa Ollama portátil e o modelo certo pela RAM; CI gera o exe em tags.
 
 ## Como funciona

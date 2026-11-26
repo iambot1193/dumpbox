@@ -11,6 +11,40 @@
 >   Lembrete fora da janela de 24 h precisa de template aprovado (não feito).
 > Lembretes vão para todos os bots ligados (worker, 1x por minuto).
 
+## Teste real com a Cloud API (26/11/2026)
+
+Número de teste grátis da Meta, app em modo desenvolvimento e o PC exposto só durante o teste (`tailscale funnel --bg 8000`).
+
+| Etapa | Resultado |
+|-------|-----------|
+| Verificação do webhook (`GET hub.challenge`) | ✅ 200 |
+| Mensagem do celular chega ao dumpbox (`POST` com HMAC válido) | ✅ |
+| Nota vira captura `origem=whatsapp`, a IA cataloga | ✅ "comprar pão amanhã" virou compra com prazo |
+| Resposta `anotado ✓` volta ao celular | ⏳ a Meta aceita o envio (200), mas recusa a entrega com `131031 Business Account locked` até o perfil da empresa ficar completo |
+
+O que o teste ensinou (e já está no código ou aqui):
+
+- **Inscrever o app na conta do WhatsApp:** configurar o webhook no painel não basta. Sem
+  `POST /{WABA_ID}/subscribed_apps`, nenhuma mensagem real chega (só o botão "Teste" do painel).
+- **9º dígito do Brasil:** a Meta manda o remetente sem o 9 (`55 DD 8xxx-xxxx`) e só aceita resposta
+  para o número como foi cadastrado na lista de teste, com o 9 (senão dá `#131030 not in allowed list`).
+  `whatsapp._br` aceita os dois formatos, e a resposta vai no formato de `DUMPBOX_ZAP_PERMITIDOS`.
+- **Envio com 200 não quer dizer entregue:** a falha chega depois, num webhook de `statuses`. O
+  servidor imprime `whatsapp: resposta não entregue (código: motivo)`. O diagnóstico completo está em
+  `GET /{WABA_ID}?fields=health_status`.
+- **Versão da Graph API:** `v27.0`, a que o painel mostra (a `v20.0` saiu de linha).
+- **Ollama errado na porta:** um `ollama serve` aberto sem `OLLAMA_MODELS` ocupa a 11434 sem o qwen2.5,
+  e as notas falham com 404. O `iniciar.ps1` agora avisa.
+
+Falta para fechar (só do lado da conta Meta, nada no código):
+
+1. Completar o perfil da empresa em business.facebook.com/settings → Informações da empresa:
+   nome legal, país e site (erro `131000` no `health_status`). É o que destrava o `131031`.
+2. Conferir `health_status` de novo e mandar uma nota: a resposta tem que chegar.
+3. Prints da conversa para o README.
+4. Opcional: forma de pagamento (`141006`), só para lembretes fora da janela de 24 h, junto com o template.
+5. Depois do teste, `tailscale funnel --https=443 off` e em seguida `tailscale serve --bg 8000` (o off apaga também o acesso do celular pela tailnet). O Funnel deixa a tela de login aberta para a internet, então fica desligado fora do teste.
+
 ## Objetivo
 As mesmas quatro funções do bot do Telegram (nota, lembrete, `?` para a IA e
 comandos), só que no WhatsApp. **Zero lógica nova**: o canal chama `canais/base.tratar`
@@ -63,13 +97,14 @@ demorar mais de ~10 s).
 - **Número no log**: guardar só os 4 últimos dígitos (LGPD).
 
 ## Testes
-- Payloads de exemplo da Evolution e da Cloud API **inventados** em `tests/dados/`.
+- Payloads de exemplo da Evolution e da Cloud API **inventados**, dentro de `tests/test_canais.py`.
 - Segredo errado dá 401, `fromMe` é ignorado, mensagem duplicada (mesmo `msg_id`) não
   duplica, e com a Cloud API a assinatura inválida dá 401.
 - Mesma bateria de `base.tratar` do Telegram (já coberta).
 
 ## Pronto quando
-- [ ] Nota e encaminhamento de conversa pelo WhatsApp viram itens
+- [x] Nota pelo WhatsApp vira item (Cloud API, número de teste real)
+- [ ] Resposta chega no celular (falta perfil da empresa na Meta)
 - [ ] Lembrete chega pelo WhatsApp (Evolution)
 - [x] Classe `CloudAPI` com teste de assinatura, mesmo sem conta Meta ativa
 - [ ] README: aviso do risco da Evolution + passo a passo do Docker

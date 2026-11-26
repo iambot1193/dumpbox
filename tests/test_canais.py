@@ -137,6 +137,7 @@ def test_whatsapp():
     assert t.post("/api/canais/whatsapp", content=corpo, headers={"x-hub-signature-256": "sha256=00"}).status_code == 401, "assinatura inválida"
     assert t.post("/api/canais/whatsapp", content=corpo, headers={"x-hub-signature-256": ass}).status_code == 200
     assert enviados[-1]["to"] == "5511900000001" and enviados[-1]["text"]["body"] == "anotado ✓"
+    assert whatsapp._br("551100000001") & whatsapp.permitidos(), "Meta manda sem o 9: aceita"
 
 
 def test_busca_sem_modelo():

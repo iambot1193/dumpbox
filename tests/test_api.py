@@ -96,6 +96,13 @@ def test_pastas_grade_lixeira():
     # mudar de pasta zera a posição (era da pasta antiga) e mantém o tamanho
     assert ed(a, "contexto", "saude").status_code == 200
     assert item(a)["contexto"] == "saude" and item(a)["grade_col"] is None and item(a)["grade_larg"] == 2
+    # feito_em (exportar feitos por período) = quando virou feito; desfazer tira
+    lista = lambda: {x["id"]: x for x in c.get("/api/itens").json()["itens"]}
+    assert lista()[a]["feito_em"] is None
+    gf = ed(a, "estado", "feito").json()["grupo"]
+    assert lista()[a]["feito_em"][:10] == db.agora()[:10]
+    c.post("/api/desfazer", json={"grupo": gf})
+    assert lista()[a]["feito_em"] is None and item(a)["estado"] == "catalogado"
     # excluir é reversível; apagar de vez só vale na Lixeira
     assert c.post(f"/api/itens/{b}/apagar").status_code == 404 and item(b) is not None
     g = ed(b, "estado", "arquivado").json()["grupo"]

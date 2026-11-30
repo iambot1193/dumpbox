@@ -115,6 +115,29 @@ with sync_playwright() as p:
     g.wait_for_selector("#nav .fold")
     it = next(i for i in g.evaluate(api, ["/api/itens", None])[1]["itens"] if i["id"] == it["id"])
     ok(it["estado"] == "catalogado", "Desfazer volta e tudo continua depois de recarregar")
+
+    # exportar feitos: só os concluídos no período escolhido (data = quando virou feito)
+    st, r = g.evaluate(api, ["/api/itens/editar", {"ids": [it["id"]], "campo": "estado", "valor": "feito"}])
+    hoje = datetime.now().strftime("%Y-%m-%d")
+    it = next(i for i in g.evaluate(api, ["/api/itens", None])[1]["itens"] if i["id"] == it["id"])
+    ok((it.get("feito_em") or "")[:10] == hoje, "feito_em = hora em que foi marcado feito")
+    n = sum(i["estado"] == "feito" and (i.get("feito_em") or i["criado_em"])[:10] == hoje for i in g.evaluate(api, ["/api/itens", None])[1]["itens"])
+    nf = f"{n} feito{'s' if n > 1 else ''}"
+    g.reload(); g.wait_for_selector("#nav .fold")
+    g.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    g.locator("#nav button", has_text="mais").click(); g.locator(".menu button", has_text="Exportar feitos").click()
+    info = lambda: g.inner_text(".dlg .cont")
+    ok(info().startswith(f"{nf} · semana de"), f"semana atual conta o feito ({info()})")
+    for tipo, val, esperado in [("mes", hoje, nf), ("ano", hoje, nf), ("dia", hoje, nf),
+                                ("ano", f"{int(hoje[:4]) - 1}-06-01", "0 feitos"), ("mes", "2020-02-10", "0 feitos")]:
+        g.select_option(".dlg select >> nth=0", tipo); g.fill(".dlg input[type=date]", val)
+        ok(info().startswith(esperado), f"exportar {tipo} {val}: {info()}")
+    g.select_option(".dlg select >> nth=0", "semana"); g.fill(".dlg input[type=date]", hoje)
+    g.click(".dlg button:has-text('Copiar')")
+    time.sleep(.3)
+    txt = g.evaluate("navigator.clipboard.readText()")
+    ok(txt.startswith("*Feitos · semana de") and "✅ ~Pagar boleto~" in txt and "☐" not in txt, "copia só os feitos do período")
+    g.evaluate(api, ["/api/desfazer", {"grupo": r["grupo"]}])
     ok(g.evaluate(api, ["/api/pastas", {"nome": "Projetos pessoais"}])[1]["slug"] == "projetos_pessoais", "cria pasta")
 
     # repetição no aparelho: concluir cria a próxima, igual ao chat.proxima; Desfazer volta

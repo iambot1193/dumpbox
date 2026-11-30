@@ -462,6 +462,45 @@ async function colar(txt) {
   toast(n === cards.length ? `${n} card${n > 1 ? "s" : ""} colado${n > 1 ? "s" : ""}` : `${n} de ${cards.length} cards colados (o resto deu erro)`);
   ultimo = ""; atualizar();
 }
+// ---- exportar feitos de um período (conta o dia em que virou feito: feito_em; sem diário, criado_em) ----
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+function periodo(tipo, dia) {  // dia "AAAA-MM-DD" → [início, fim] inclusivos e rótulo; semana de segunda a domingo
+  const [a, m, d] = dia.split("-").map(Number), s = x => horaLocal(x).slice(0, 10);
+  if (tipo === "dia") return [dia, dia, dataBr(dia)];
+  if (tipo === "ano") return [`${a}-01-01`, `${a}-12-31`, String(a)];
+  if (tipo === "mes") return [s(new Date(a, m - 1, 1)), s(new Date(a, m, 0)), `${MESES[m - 1]} de ${a}`];
+  const ini = new Date(a, m - 1, d - (new Date(a, m - 1, d).getDay() + 6) % 7), fim = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 6);
+  return [s(ini), s(fim), `semana de ${dataBr(s(ini)).slice(0, 5)} a ${dataBr(s(fim))}`];
+}
+const quandoFeito = i => (i.feito_em || i.criado_em || "").slice(0, 10);
+function feitosDoPeriodo(tipo, dia, slug) {
+  const [ini, fim, rot] = periodo(tipo, dia);
+  const its = D.itens.filter(i => !aberto(i) && (!slug || pasta(i) === slug) && quandoFeito(i) >= ini && quandoFeito(i) <= fim)
+    .sort((x, y) => (x.feito_em || x.criado_em).localeCompare(y.feito_em || y.criado_em));
+  return [its, rot + (slug ? ` · ${NOME[slug]}` : "")];
+}
+function exportarFeitos() {
+  const rotulo = (txt, ctl) => { const l = el("label"), sp = el("span", "", txt); l.append(sp, ctl); return [l, sp]; };
+  const tipo = opcoes(el("select"), [["semana", "Semana"], ["mes", "Mês"], ["ano", "Ano"], ["dia", "Dia"]], "semana");
+  const dia = el("input"); dia.type = "date"; dia.required = true; dia.value = horaLocal().slice(0, 10);
+  const pastaS = opcoes(el("select"), [["", "Todas as pastas"], ...PASTAS], "");
+  const [lt] = rotulo("Período", tipo), [ld, sd] = rotulo("", dia), [lp] = rotulo("Pasta", pastaS), info = el("p", "cont");
+  const conta = () => {
+    sd.textContent = { semana: "Um dia da semana", mes: "Um dia do mês", ano: "Um dia do ano", dia: "Dia" }[tipo.value];
+    if (!dia.value) return void (info.textContent = "Escolha a data.");
+    const [its, rot] = feitosDoPeriodo(tipo.value, dia.value, pastaS.value);
+    info.textContent = `${its.length} feito${its.length === 1 ? "" : "s"} · ${rot}`;
+  };
+  tipo.onchange = pastaS.onchange = dia.oninput = dia.onchange = conta; conta();
+  formulario("Exportar feitos", [lt, ld, lp, info], "Copiar", "ok", async () => {
+    const [its, rot] = feitosDoPeriodo(tipo.value, dia.value, pastaS.value);
+    if (!its.length) throw { detail: "Nenhum feito nesse período." };
+    // cabeçalho *…* é lido como pasta inexistente por textoEmCards: colar de volta só cria os cards
+    const txt = `*Feitos · ${rot}*\n\n${cardsEmTexto(its)}`, s = its.length > 1 ? "s" : "";
+    try { await navigator.clipboard.writeText(txt); return () => toast(`${its.length} feito${s} copiado${s} (${rot}).`); }
+    catch { return () => caixaTexto("Exportar feitos", "Não consegui usar a área de transferência. Segure no texto e copie:", txt); }
+  });
+}
 function caixaTexto(titulo, msg, valor, usar) {  // sem acesso à área de transferência: o texto numa caixa
   const t = el("textarea", "caixa"); t.value = valor; t.rows = 8;
   formulario(titulo, [el("p", "", msg), t], usar ? "Criar cards" : "Fechar", "ok", async () => usar && (() => usar(t.value)));
@@ -1013,6 +1052,7 @@ function desenhaNav() {
     ...(temAvisos && Notification.permission === "default" ? [botao("sair", ["ligar avisos"], "Notificar quando uma tarefa passar do prazo", ativarAvisos)] : []),
     botao("sair mais", ["⋯ mais"], "Avisos, ajuda, sair", e => { const a = e.currentTarget; popover(a, "Mais", [
       { txt: "Avisos", fn: () => menuAvisos(a) },
+      { txt: "Exportar feitos", fn: exportarFeitos },
       { txt: "Ajuda", fn: () => tutorial() },
       ...(window.DUMPBOX_LOCAL ? [] : [{ txt: "Conectar celular", fn: conectarCelular }, { txt: "Cópia p/ celular", fn: () => { location.href = "api/copia"; } }]),
       ...(window.DUMPBOX_PC ? [{ txt: "Desconectar do PC", fn: () => window.DUMPBOX_DESCONECTAR() }] : []),

@@ -127,8 +127,9 @@
     let n = 0;
     for (const [it, col, v] of pares) {
       if ((it[col] ?? null) === v) continue;
-      S.alt.push({ grupo, id: it.id, col, antes: it[col] ?? null, depois: v, descricao: frase(it, col, v), desfeito: false });
+      S.alt.push({ grupo, id: it.id, col, antes: it[col] ?? null, depois: v, descricao: frase(it, col, v), desfeito: false, fe: it.feito_em ?? null });
       it[col] = v; n++;
+      if (col === "estado") it.feito_em = v === "feito" ? agora() : null;  // como db.FEITO_EM no PC
       if (col === "estado" && v === "feito" && REP[it.repete]) {  // concluiu tarefa que se repete: cria a próxima (como chat._repetir)
         const nova = novoItem(it.titulo, { tipo: it.tipo, contexto: it.contexto, prioridade: it.prioridade, prazo_em: proxima(it.prazo_em, it.repete), repete: it.repete, lembrete: it.lembrete ?? null });
         S.alt.push({ grupo, id: nova.id, col: "estado", antes: "arquivado", depois: "catalogado", descricao: `Próxima “${nova.titulo}” para ${nova.prazo_em.replace("T", " ")}`, desfeito: false });
@@ -210,7 +211,7 @@
       let n = 0;
       for (const a of S.alt.filter(a => a.grupo === b.grupo && !a.desfeito).reverse()) {
         const it = item(a.id);
-        if (it && it[a.col] === a.depois) { it[a.col] = a.antes; n++; }
+        if (it && it[a.col] === a.depois) { it[a.col] = a.antes; n++; if (a.col === "estado") it.feito_em = a.fe ?? null; }
         a.desfeito = true;
       }
       return { revertidas: n };

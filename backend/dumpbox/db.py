@@ -152,6 +152,11 @@ def remover_pasta(c: sqlite3.Connection, slug: str) -> None:
     pastas(c)
 
 
+# quando virou "feito" (último registro não desfeito no diário); serve p/ exportar os feitos por período
+FEITO_EM = ("(SELECT MAX(a.criado_em) FROM alteracao a WHERE a.item_id=item.id AND a.campo='estado' "
+            "AND a.depois='feito' AND a.desfeito=0) AS feito_em")
+
+
 def agora() -> str:
     return datetime.now().isoformat(timespec="seconds")
 

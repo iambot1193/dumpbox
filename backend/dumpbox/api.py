@@ -259,7 +259,8 @@ def criar_captura_imagem(body: NovaImagem, c=Depends(conexao)):
 
 @app.get("/api/itens", dependencies=[Depends(exige_login)])
 def listar_itens(c=Depends(conexao)):
-    itens = [dict(r) for r in c.execute("SELECT * FROM item WHERE estado!='arquivado' ORDER BY criado_em DESC, id DESC")]
+    itens = [dict(r) for r in c.execute(
+        f"SELECT *, {db.FEITO_EM} FROM item WHERE estado!='arquivado' ORDER BY criado_em DESC, id DESC")]
     revisar = [dict(r) for r in c.execute(
         "SELECT id,texto,status,erro FROM captura WHERE status IN ('pendente','falhou') ORDER BY criado_em DESC")]
     lixeira = [dict(r) for r in c.execute("SELECT id,titulo,contexto,tipo FROM item WHERE estado='arquivado' ORDER BY id DESC")]

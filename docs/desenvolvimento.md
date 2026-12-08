@@ -115,6 +115,8 @@ python -c "import sqlite3; s=sqlite3.connect('data/private/dumpbox.db'); d=sqlit
 - No dia a dia rode com `python run.py`; o exe é o entregável e só é gerado em versão final.
 - Local: `.\build.ps1` gera `dist\dumpbox.exe` (PyInstaller, venv em `.venv`).
 - CI: `git tag v1.0 && git push --tags` dispara `.github/workflows/release.yml`, que roda os testes, gera o exe e anexa à release.
+- Site (GitHub Pages): todo push na `master` que mexa em `web/**` publica o app (`.github/workflows/pages.yml`). Antes de publicar, o próprio workflow grava `web/versao.js` com o SHA curto e a data do build; o arquivo do repo fica com `sha: "dev"`, então o PC local mostra `v dev`. Não edite `versao.js` à mão.
+- Janelas de diálogo (`.dlg`): a janela de tarefa usa `encaixaDlg` (app.js) para caber na área visível, com a faixa do topo (`--topo`) descontada. Mudança de altura: revise também `.dlg.nova` no CSS (index.html).
 
 ## Regras do repositório
 

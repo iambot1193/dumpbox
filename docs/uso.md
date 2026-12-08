@@ -120,6 +120,13 @@ Sem o PC ligado, o celular ainda guarda notas e envia depois, mas não mostra os
 - **Check-list:** no Nova/Editar, "+ item de check-list" cria um campo por item: Enter cria o próximo, Backspace no campo vazio apaga, × tira. No card vira caixinhas marcáveis com contador (☑ 2/5); marcar grava na hora, sem concluir o card. (Fica salvo no texto como linhas `[ ] item`; digitar assim também funciona.)
 - **Celular em 2 colunas:** cards de criticidade alta/crítica ocupam a linha toda; os outros, meia. Puxe o canto (riscos no canto de baixo) para a direita = inteiro, para a esquerda = meio, para baixo/cima = altura (1 a 4). O tamanho vale também no PC (inteiro no celular = largura 2+ lá).
 
+## Novidades (08/12/2026)
+- **Nova tarefa com visual escuro:** a janela de criar/editar tarefa usa só o visual escuro. Não há mais o seletor 1 2 3 que existiu em testes.
+- **Janela que cabe na tela:** a caixa de Nova tarefa não some atrás da faixa do topo nem do teclado do celular; dá para rolar até os botões Cancelar e Criar. Com o teclado aberto, a janela encolhe para a área visível.
+- **Aviso "Sem conexão com o servidor":** faixa escura com borda laranja embaixo, para não se confundir com a janela de tarefa.
+- **Versão do app:** aparece embaixo do logo na lateral (`v 1936ae9`, por exemplo). Passe o mouse para ver a data do build. No PC local aparece `v dev`.
+- **Em protótipo (ainda não no app):** o modelo de criação com chips de tipo (tarefa, compromisso, compra, ideia, nota), prazo (sem prazo, hoje, amanhã, escolher data), criticidade (automática, crítica, alta, média, baixa) e botão de lembrete que alterna em 3 estados. Veja `docs/mockups/nova-tarefa-modelo2.html`.
+
 ## Backup no modo celular (demo do GitHub)
 - Os dados ficam só no navegador do aparelho. O app pede ao navegador armazenamento persistente (não apagar sozinho por falta de espaço), mas limpar os dados do site, trocar de celular ou de navegador ainda apaga.
 - Toque no aviso do topo: **Salvar backup** baixa `dumpbox-backup-AAAA-MM-DD.json` com tudo (itens, pastas, Lixeira). Guarde fora do celular (Drive, e-mail, WhatsApp).

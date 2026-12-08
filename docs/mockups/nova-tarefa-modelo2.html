@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dumpbox: Nova tarefa (modelo 2)</title>
+<style>
+:root{--panel:#1b1e17;--raise:#23271e;--line:#3b4133;--txt:#f0ecdd;--mute:#b1b29d;--sig:#ff7a2f;--late:#ff4d6d;--med:#e8c547;--ok:#a7d46a;--ink:#14160f;--mono:ui-monospace,Consolas,"Roboto Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#0c0d0a;color:var(--txt);font:14px var(--mono);padding:16px;min-height:100vh;display:flex;justify-content:center;align-items:flex-start}
+.janela{background:var(--panel);border:1px solid var(--line);width:min(420px,100%);padding:16px}
+h4{margin:0 0 12px;font-size:22px}
+.rot{display:block;color:var(--mute);font-size:12px;margin:12px 0 4px}
+label span{display:block;color:var(--mute);font-size:12px;margin:12px 0 4px}
+input,textarea{width:100%;background:var(--raise);border:1px solid var(--line);color:var(--txt);font:14px var(--mono);padding:9px}
+textarea{min-height:56px}
+.linha{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--raise);border:1px solid var(--mute);color:var(--txt);padding:7px 10px;font:13px var(--mono);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sig);border-color:var(--sig);color:var(--ink);font-weight:700}
+.crit-critica[aria-pressed=true]{background:var(--late);border-color:var(--late)}
+.crit-alta[aria-pressed=true]{background:var(--sig);border-color:var(--sig)}
+.crit-media[aria-pressed=true]{background:var(--med);border-color:var(--med)}
+.crit-baixa[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.lembrete{background:var(--raise);border:1px solid var(--mute);color:var(--txt);padding:8px 12px;font:13px var(--mono);cursor:pointer;width:100%;text-align:left}
+.lembrete b{color:var(--sig)}
+.rodape{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.rodape button{height:44px;padding:0 14px;font:700 14px var(--mono);border:1px solid var(--mute);background:var(--raise);color:var(--txt);cursor:pointer}
+.rodape .ok{background:var(--sig);border-color:var(--sig);color:var(--ink)}
+.nota{color:var(--mute);font-size:12px;margin:12px 0 0}
+</style>
+</head>
+<body>
+<form class="janela" onsubmit="return false">
+  <h4>Nova tarefa</h4>
+
+  <span class="rot">Tipo</span>
+  <div class="linha" data-grupo="tipo">
+    <button type="button" class="chip" aria-pressed="true">tarefa</button>
+    <button type="button" class="chip" aria-pressed="false">compromisso</button>
+    <button type="button" class="chip" aria-pressed="false">compra</button>
+    <button type="button" class="chip" aria-pressed="false">ideia</button>
+    <button type="button" class="chip" aria-pressed="false">nota</button>
+  </div>
+
+  <span class="rot">Prazo</span>
+  <div class="linha" data-grupo="prazo">
+    <button type="button" class="chip" aria-pressed="true">sem prazo</button>
+    <button type="button" class="chip" aria-pressed="false">hoje</button>
+    <button type="button" class="chip" aria-pressed="false">amanhã</button>
+    <button type="button" class="chip" aria-pressed="false">escolher data…</button>
+  </div>
+
+  <span class="rot">Criticidade</span>
+  <div class="linha" data-grupo="criticidade">
+    <button type="button" class="chip crit-auto" aria-pressed="true">automática</button>
+    <button type="button" class="chip crit-critica" aria-pressed="false">crítica</button>
+    <button type="button" class="chip crit-alta" aria-pressed="false">alta</button>
+    <button type="button" class="chip crit-media" aria-pressed="false">média</button>
+    <button type="button" class="chip crit-baixa" aria-pressed="false">baixa</button>
+  </div>
+
+  <span class="rot">Lembrete (toque para trocar)</span>
+  <button type="button" class="lembrete" id="lembrete" data-estado="0">sem lembrete</button>
+
+  <label><span>Título</span><input placeholder="O que precisa fazer?"></label>
+  <label><span>Texto</span><textarea placeholder="Detalhes, links… (opcional)"></textarea></label>
+
+  <div class="rodape"><button type="button">Cancelar</button><button type="button" class="ok">Criar</button></div>
+  <p class="nota">Mock estático. Só o visual e a troca de botões funcionam.</p>
+</form>
+
+<script>
+// chips de escolha única (tipo, prazo, criticidade)
+document.querySelectorAll(".linha").forEach(g => g.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+  g.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+}));
+// lembrete: 3 estados que alternam em ciclo
+const estados = ["sem lembrete", "na hora do prazo", "1 dia antes"];
+const lem = document.getElementById("lembrete");
+lem.onclick = () => {
+  const n = (+lem.dataset.estado + 1) % estados.length;
+  lem.dataset.estado = n;
+  lem.innerHTML = n ? "<b>●</b> " + estados[n] : estados[0];
+};
+</script>
+</body>
+</html>

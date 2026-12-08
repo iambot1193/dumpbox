@@ -192,20 +192,12 @@ main{margin-left:248px;padding:calc(18px + var(--topo,0px)) 28px 100px;max-width
 .dlg h4{font-size:23px;font-weight:700}.dlg p{font-size:15px;margin:7px 0 14px;overflow-wrap:anywhere}
 .dlg div{display:flex;justify-content:flex-end;gap:8px}.dlg button{height:44px;padding:0 14px;font:700 14px var(--mono)}
 .dlg .no{border:1px solid var(--ink)}.dlg .si{background:#c8102e;color:#fff}
-/* janela Nova tarefa: 3 visuais (botões 1 2 3 no topo; a escolha fica no navegador) */
-.cab-nova{justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.cab-nova h4{margin:0}
-.dlg .visuais{gap:4px}.dlg .visuais button{height:28px;min-width:30px;padding:0 8px;border:1px solid var(--mute);background:transparent;color:var(--mute);font:700 12px var(--mono)}
-.dlg .visuais button[aria-pressed=true]{background:var(--sig);border-color:var(--sig);color:var(--ink)}
-/* visual 2: escuro */
+/* janela Nova tarefa: visual escuro (classe v2 aplicada sempre) */
 .dlg.nova.v2{background:var(--panel);color:var(--txt);border:1px solid var(--line)}
 .dlg.nova.v2 label span,.dlg.nova.v2 .ckl>span{color:var(--mute)}
 .dlg.nova.v2 input,.dlg.nova.v2 select,.dlg.nova.v2 textarea{background:var(--raise);border-color:var(--line);color:var(--txt)}
 .dlg.nova.v2 button:not(.si){background:var(--raise);color:var(--txt);border-color:var(--mute)}
 .dlg.nova.v2 .erro{color:#ff7a8a}
-/* visual 3: duas colunas (título e texto em cima; resto em grade) */
-.dlg.nova.v3{width:min(760px,calc(100vw - 36px));display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
-.dlg.nova.v3 .cab-nova,.dlg.nova.v3 > label,.dlg.nova.v3 .erro,.dlg.nova.v3 .rodape{grid-column:1/-1}
-@media (max-width:760px){.dlg.nova.v3{display:block;width:min(380px,calc(100vw - 36px))}}
 
 @media (max-width:760px),(hover:none){
   #nav{width:68px;overflow-y:auto}

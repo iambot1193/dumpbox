@@ -11,5 +11,6 @@ Gerados como HTML estático e renderizados em PNG (1800x1050: desktop à esquerd
 | `opcao-f` | híbrido: lateral da B + colunas da A escolhidas pelo usuário |
 | `opcao-g` | híbrido: alterna Quadro e Pasta na mesma tela |
 | **`opcao-b2`** | **escolhida**: a B corrigida (Hoje, Lixeira com Restaurar, Revisar como pasta, captura em várias linhas, "Mover para…", laranja só em alta). `opcao-b2.html#2` = telas Hoje e Lixeira |
+| `nova-tarefa-modelo2` | janela Nova tarefa no visual escuro, com chips de tipo, prazo e criticidade e botão de lembrete em 3 estados. Protótipo clicável, ainda não implementado no app (08/12/2026) |
 
 A tela implementada (`web/`) partiu da B2 e ganhou depois: grade livre com tamanho por card, 4 níveis de criticidade, seleção múltipla, criação manual e pastas do usuário.

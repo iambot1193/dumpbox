@@ -583,23 +583,9 @@ function novaTarefa(it, tituloIni) {  // com it: edita o card (só manda o que m
   dia.addEventListener("input", () => { semPrazo.hidden = !dia.value && !prazo.value.trim(); });
   const linha5 = el("div", "duas"); linha5.append(campo("Repetir (ao concluir, cria a próxima)", rep), campo("Lembrete", lem));
   pe.append(no, si); pe.className = "rodape";
-  const cab = el("div", "cab-nova");
-  cab.append(el("h4", "", it ? "Editar" : "Nova tarefa"), barraVisual(f));
-  f.append(cab, campo("Título", titulo), campo("Texto", det), ckl, linha2, linha3, semPrazo, linha4, linha5, erro, pe);
-  document.body.append(v, f); encaixaDlg(f); trocaVisual(f, visualSalvo()); titulo.focus();
-}
-// ---- visuais 1, 2, 3 da janela Nova tarefa (só ela); a escolha fica no navegador ----
-const VISUAL_KEY = "dumpbox.visualNova";
-function visualSalvo() { try { return +localStorage.getItem(VISUAL_KEY) || 1; } catch { return 1; } }
-function trocaVisual(f, n) {
-  for (const k of [1, 2, 3]) f.classList.toggle("v" + k, k === n);
-  for (const b of f.querySelectorAll(".visuais button")) b.setAttribute("aria-pressed", String(+b.textContent === n));
-  try { localStorage.setItem(VISUAL_KEY, n); } catch {}
-}
-function barraVisual(f) {
-  const barra = el("div", "visuais"); barra.setAttribute("role", "group"); barra.setAttribute("aria-label", "Visual da janela");
-  for (const n of [1, 2, 3]) { const b = el("button", "", String(n)); b.type = "button"; b.title = "Visual " + n; b.onclick = () => trocaVisual(f, n); barra.append(b); }
-  return barra;
+  f.classList.add("v2");  // único visual (escuro); o seletor 1 2 3 saiu
+  f.append(el("h4", "", it ? "Editar" : "Nova tarefa"), campo("Título", titulo), campo("Texto", det), ckl, linha2, linha3, semPrazo, linha4, linha5, erro, pe);
+  document.body.append(v, f); encaixaDlg(f); titulo.focus();
 }
 // janela de diálogo cabe na área visível (teclado do celular encolhe o visualViewport; sem isso o botão Salvar fica atrás do teclado)
 function encaixaDlg(f) {

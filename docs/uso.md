@@ -121,11 +121,14 @@ Sem o PC ligado, o celular ainda guarda notas e envia depois, mas não mostra os
 - **Celular em 2 colunas:** cards de criticidade alta/crítica ocupam a linha toda; os outros, meia. Puxe o canto (riscos no canto de baixo) para a direita = inteiro, para a esquerda = meio, para baixo/cima = altura (1 a 4). O tamanho vale também no PC (inteiro no celular = largura 2+ lá).
 
 ## Novidades (08/12/2026)
-- **Nova tarefa com visual escuro:** a janela de criar/editar tarefa usa só o visual escuro. Não há mais o seletor 1 2 3 que existiu em testes.
-- **Janela que cabe na tela:** a caixa de Nova tarefa não some atrás da faixa do topo nem do teclado do celular; dá para rolar até os botões Cancelar e Criar. Com o teclado aberto, a janela encolhe para a área visível.
+- **Nova tarefa: primeiro escolhe, depois escreve.** A janela (criar e editar) é escura e começa pelos botões; título, texto, check-list, pasta e repetir vêm depois.
+  - **Tipo:** tarefa, compromisso, ideia, compra, nota.
+  - **Prazo:** sem prazo, hoje, amanhã (com hora opcional) ou "escolher data…", que abre dia, hora e o campo escrito ("sexta 14h"). Para tirar o prazo de um card, toque em "sem prazo".
+  - **Criticidade:** automática (sai do prazo), crítica, alta, média, baixa. Ao editar não há "automática".
+  - **Lembrete:** um botão que alterna sem lembrete, na hora do prazo, 1 dia antes. Só liga com prazo. Card antigo com outro valor (ex.: 15 min antes) mantém o dele.
+- **Janela que cabe na tela:** Cancelar e Criar ficam fixos na base da janela de tarefa, sempre visíveis; o resto rola. A janela encolhe com o teclado do celular aberto e fica abaixo da faixa do topo.
 - **Aviso "Sem conexão com o servidor":** faixa escura com borda laranja embaixo, para não se confundir com a janela de tarefa.
 - **Versão do app:** aparece embaixo do logo na lateral (`v 1936ae9`, por exemplo). Passe o mouse para ver a data do build. No PC local aparece `v dev`.
-- **Em protótipo (ainda não no app):** o modelo de criação com chips de tipo (tarefa, compromisso, compra, ideia, nota), prazo (sem prazo, hoje, amanhã, escolher data), criticidade (automática, crítica, alta, média, baixa) e botão de lembrete que alterna em 3 estados. Veja `docs/mockups/nova-tarefa-modelo2.html`.
 
 ## Backup no modo celular (demo do GitHub)
 - Os dados ficam só no navegador do aparelho. O app pede ao navegador armazenamento persistente (não apagar sozinho por falta de espaço), mas limpar os dados do site, trocar de celular ou de navegador ainda apaga.

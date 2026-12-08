@@ -509,15 +509,23 @@ function caixaTexto(titulo, msg, valor, usar) {  // sem acesso à área de trans
 
 // ---- tarefa criada à mão (sem IA) ----
 function opcoes(s, lista, padrao) { for (const [v, t] of lista) { const o = el("option", "", t); o.value = v; s.append(o); } s.value = padrao; return s; }
+// escolha única em botões; .value como no select
+function chips(rot, lista, padrao, aoMudar) {
+  const g = el("div", "opcs"); g.setAttribute("role", "group"); g.setAttribute("aria-label", rot);
+  const marca = v => { g.value = v; for (const b of g.children) b.setAttribute("aria-pressed", String(b.dataset.v === v)); };
+  for (const [v, t] of lista) { const b = el("button", "opc", t); b.type = "button"; b.dataset.v = v; b.onclick = () => { marca(v); aoMudar?.(v); }; g.append(b); }
+  marca(padrao); return g;
+}
+// ordem: primeiro escolhe (tipo, prazo, criticidade, lembrete), depois escreve. Protótipo: docs/mockups/nova-tarefa-modelo2.html
 function novaTarefa(it, tituloIni) {  // com it: edita o card (só manda o que mudou)
   dlgAberto = true; fecharMenu();
   const v = el("div", "veu"), f = el("form", "dlg nova"), fim = () => { v.remove(); f.remove(); dlgAberto = false; };
   const campo = (rot, ctl) => { const l = el("label"); l.append(el("span", "", rot), ctl); return l; };
   const titulo = el("input"); titulo.required = true; titulo.maxLength = 200; titulo.placeholder = "O que precisa fazer?";
   const pastaS = opcoes(el("select"), PASTAS, it ? pasta(it) : NOME[vista] ? vista : "casa");
-  const tipo = opcoes(el("select"), TIPOS.map(t => [t, t]), it?.tipo || "tarefa");
-  const crit = opcoes(el("select"), it ? NIVEIS.map(([v, n]) => [v, n]) : [["", "automática"], ...NIVEIS.map(([v, n]) => [v, n])], it?.prioridade || "");
-  // prazo: calendário (dia + hora) ou texto ("sexta 14h"); o texto vence. Apagar o dia tira o prazo.
+  const tipo = chips("Tipo", TIPOS.map(t => [t, t]), it?.tipo || "tarefa");
+  const crit = chips("Criticidade", it ? NIVEIS.map(([v, n]) => [v, n]) : [["", "automática"], ...NIVEIS.map(([v, n]) => [v, n])], it?.prioridade || "");
+  // prazo: chips; "escolher data" abre o calendário (dia + hora) ou texto ("sexta 14h"); o texto vence. "sem prazo" tira.
   const dia = el("input"), hora = el("input"), prazo = el("input");
   dia.type = "date"; hora.type = "time"; dia.setAttribute("aria-label", "Dia do prazo"); hora.setAttribute("aria-label", "Hora do prazo");
   dia.value = it?.prazo_em ? it.prazo_em.slice(0, 10) : !it && vista === "hoje" ? horaLocal().slice(0, 10) : "";
@@ -551,19 +559,26 @@ function novaTarefa(it, tituloIni) {  // com it: edita o card (só manda o que m
   const detFinal = () => [det.value.trim(), ...[...lista.children].map(r => [r.children[0].checked, r.children[1].value.trim()]).filter(([, t]) => t).map(([c, t]) => `[${c ? "x" : " "}] ${t}`)]
     .filter(Boolean).join("\n");
   const rep = opcoes(el("select"), [["", "não repete"], ...Object.entries(REPETE)], it?.repete || "");
-  const lem = opcoes(el("select"), LEMBRETES, String(it?.lembrete ?? ""));
+  // lembrete: um botão, 3 estados; card com outro valor (15 min, 1 h…) mantém o dele como 4º estado
+  const lem = el("button", "lem"), nomeLem = v => LEMBRETES.find(([k]) => k === v)?.[1] || `${v} min antes`;
+  const estadosLem = [...new Set(["", "0", "1440", String(it?.lembrete ?? "")])];
+  const poeLem = v => { lem.value = v; lem.textContent = (v ? "🔔 " : "") + nomeLem(v); };
+  lem.type = "button"; lem.onclick = () => poeLem(estadosLem[(estadosLem.indexOf(lem.value) + 1) % estadosLem.length]);
+  poeLem(String(it?.lembrete ?? ""));
   titulo.value = it ? it.titulo || "" : tituloIni || "";
   const erro = el("p", "erro"), pe = el("div"), no = el("button", "no", "Cancelar"), si = el("button", "si ok", it ? "Salvar" : "Criar");
   no.type = "button"; no.onclick = fim; v.onclick = fim;
   f.onkeydown = e => { if (e.key === "Escape") fim(); };
   f.onsubmit = async e => {
-    e.preventDefault(); si.disabled = true;
+    e.preventDefault();
+    if (quando.value === "data" && !prazoFinal()) { erro.textContent = "Escolha o dia ou toque em “sem prazo”."; return; }
+    si.disabled = true;
     try {
       if (it) {
         const m = { titulo: titulo.value, tipo: tipo.value, contexto: pastaS.value, prioridade: crit.value, prazo: prazoFinal(), repete: rep.value, detalhe: detFinal(), lembrete: lem.value };
         const antes = { titulo: it.titulo, tipo: it.tipo, contexto: pasta(it), prioridade: it.prioridade, prazo: it.prazo_em, repete: it.repete, detalhe: it.detalhe, lembrete: String(it.lembrete ?? "") };
         for (const k in m) if (m[k] === (antes[k] || "")) delete m[k];
-        if (m.prazo === "") m.prazo = "limpar";  // tinha prazo e o dia foi apagado
+        if (m.prazo === "") m.prazo = "limpar";  // tinha prazo e virou "sem prazo"
         if (Object.keys(m).length) {
           const r = await api(`/api/itens/${it.id}/editar`, { mudancas: m });
           if (r.grupo) { (vistos ||= new Set()).add(r.grupo); toast(r.descricao, r.grupo); }
@@ -574,26 +589,33 @@ function novaTarefa(it, tituloIni) {  // com it: edita o card (só manda o que m
       fim(); toast(r.descricao); sinal("criar"); ultimo = ""; atualizar();
     } catch (x) { si.disabled = false; erro.textContent = typeof x.detail === "string" ? x.detail : `Não consegui ${it ? "salvar" : "criar"}. O PC está ligado?`; }
   };
-  const linha2 = el("div", "duas"); linha2.append(campo("Pasta", pastaS), campo("Tipo", tipo));
-  const linha3 = el("div", "duas"); linha3.append(campo("Prazo: dia", dia), campo("hora (opcional)", hora));
-  const linha4 = el("div", "duas"); linha4.append(campo("ou escreva o prazo", prazo), campo("Criticidade", crit));
-  const semPrazo = el("button", "semprazo", "× tirar o prazo"); semPrazo.type = "button";  // salvar sem dia = "limpar" no servidor
-  semPrazo.onclick = () => { dia.value = hora.value = prazo.value = ""; semPrazo.hidden = true; };
-  semPrazo.hidden = !it?.prazo_em;
-  dia.addEventListener("input", () => { semPrazo.hidden = !dia.value && !prazo.value.trim(); });
-  const linha5 = el("div", "duas"); linha5.append(campo("Repetir (ao concluir, cria a próxima)", rep), campo("Lembrete", lem));
-  pe.append(no, si); pe.className = "rodape";
-  f.classList.add("v2");  // único visual (escuro); o seletor 1 2 3 saiu
-  f.append(el("h4", "", it ? "Editar" : "Nova tarefa"), campo("Título", titulo), campo("Texto", det), ckl, linha2, linha3, semPrazo, linha4, linha5, erro, pe);
-  document.body.append(v, f); encaixaDlg(f); titulo.focus();
+  const hoje = horaLocal().slice(0, 10), amd = new Date(); amd.setDate(amd.getDate() + 1);
+  const amanha = horaLocal(amd).slice(0, 10);
+  const cDia = campo("Dia", dia), cHora = campo("Hora (opcional)", hora), cTexto = campo("ou escreva o prazo", prazo), datas = el("div", "duas");
+  datas.append(cDia, cHora, cTexto);
+  const mostraPrazo = q => { datas.hidden = lem.disabled = !q; cDia.hidden = cTexto.hidden = q !== "data"; lem.title = q ? "" : "Lembrete precisa de prazo"; };
+  const quando = chips("Prazo", [["", "sem prazo"], ["hoje", "hoje"], ["amanha", "amanhã"], ["data", "escolher data…"]],
+    !dia.value ? "" : dia.value === hoje ? "hoje" : dia.value === amanha ? "amanha" : "data", q => {
+      if (q !== "data") { prazo.value = ""; dia.value = q === "hoje" ? hoje : q ? amanha : ""; if (!q) hora.value = ""; }
+      erro.textContent = ""; mostraPrazo(q); if (q === "data") dia.focus();
+    });
+  mostraPrazo(quando.value);
+  const grupo = (rot, ctl) => { const d = el("div", "grupo"); d.append(el("span", "", rot), ctl); return d; };  // sem <label>: clicar no rótulo acionaria o 1º botão
+  const linha = el("div", "duas"); linha.append(campo("Pasta", pastaS), campo("Repetir ao concluir", rep));
+  pe.append(erro, no, si); pe.className = "rodape";
+  f.classList.add("tarefa");
+  f.append(el("h4", "", it ? "Editar" : "Nova tarefa"), grupo("Tipo", tipo), grupo("Prazo", quando), datas, grupo("Criticidade", crit), grupo("Lembrete (toque para trocar)", lem),
+    campo("Título", titulo), campo("Texto", det), ckl, linha, pe);
+  document.body.append(v, f); encaixaDlg(f);
+  tipo.querySelector("[aria-pressed=true]")?.focus();  // não o título: no celular o teclado abriria por cima das escolhas
 }
 // janela de diálogo cabe na área visível (teclado do celular encolhe o visualViewport; sem isso o botão Salvar fica atrás do teclado)
 function encaixaDlg(f) {
   const vv = window.visualViewport; if (!vv) return;
   const ajusta = () => {
     if (!f.isConnected) { vv.removeEventListener("resize", ajusta); vv.removeEventListener("scroll", ajusta); return; }
-    const aviso = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topo")) || 0;  // faixa do topo (prep) não cobre a janela
-    f.style.top = (vv.offsetTop + 12 + aviso) + "px"; f.style.maxHeight = (vv.height - 24 - aviso) + "px";
+    // --topo (altura da faixa do topo) dentro do calc: a faixa pode aparecer ou sumir com a janela aberta
+    f.style.top = `calc(${vv.offsetTop + 12}px + var(--topo,0px))`; f.style.maxHeight = `calc(${vv.height - 24}px - var(--topo,0px))`;
   };
   vv.addEventListener("resize", ajusta); vv.addEventListener("scroll", ajusta); ajusta();
 }
@@ -631,7 +653,7 @@ function apagarPasta(slug) {
     return () => { toast(r.descricao); ir("hoje"); ultimo = ""; atualizar(); };
   });
 }
-const botaoNova = () => botao("bnova", [el("b", "", "+"), "Nova"], "Nova tarefa com todos os campos (pasta, prazo, texto, check-list, repetir)", () => novaTarefa());
+const botaoNova = () => botao("bnova", [el("b", "", "+"), "Nova"], "Nova tarefa com todos os campos (tipo, prazo, criticidade, lembrete, texto, check-list, pasta, repetir)", () => novaTarefa());
 const botaoRapida = () => botao("brapida", [ic("bolt"), "Rápida"], "Criar várias seguidas: escreva e Enter (“@ sexta 14h” põe prazo)", abrirRapida);
 // ---- criação rápida: o + abre uma linha no topo; Enter cria e limpa, pronta para a próxima ----
 let rapida = null;

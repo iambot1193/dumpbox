@@ -281,7 +281,7 @@ try:
         h3(tit[1]).click(); h3(tit[1]).click()
         ok(g.locator("#vista article.sel").count() == 0, "clicar de novo no único marcado desmarca")
         card(tit[0]).hover(); card(tit[0]).locator("button.ed").click()
-        ok(g.locator("form.dlg h4").inner_text() == "Editar" and g.locator("form.dlg input").first.input_value() == tit[0],
+        ok(g.locator("form.dlg h4").inner_text() == "Editar" and g.locator("form.dlg input[placeholder^='O que precisa']").input_value() == tit[0],
            "botão Editar abre o card preenchido")
         g.keyboard.press("Escape")
         # pincel: Shift + segurar sobre um card e passar o mouse marca os cards por onde passou, sem mover nada
@@ -361,11 +361,15 @@ try:
         ok(item("Rápida dois")["detalhe"] == "[x] pão\n[x] leite\nobs" and item("Rápida dois")["estado"] == "catalogado" and not card("Rápida dois").evaluate("e => e.classList.contains('sel')"),
            "marcar item grava no texto, sem concluir nem selecionar o card")
         g.click(".rapida .mais")
-        g.fill(".nova input >> nth=0", "Preparar slides da aula")
+        ok(g.locator(".tarefa .opcs").count() == 3 and g.locator(".tarefa .lem").is_disabled() and g.evaluate("document.activeElement.dataset.v") == "tarefa",
+           "Nova tarefa: escolhas em botões antes do título; sem prazo, lembrete desligado")
+        g.fill(".nova input[placeholder^='O que precisa']", "Preparar slides da aula")
         # check-list no formulário: um campo por item, Enter cria o próximo, Backspace no vazio apaga
         g.click(".nova .addli"); g.keyboard.type("slide 1"); g.keyboard.press("Enter"); g.keyboard.type("slide 2")
         g.keyboard.press("Enter"); g.keyboard.press("Backspace")
         ok(g.locator(".nova .li").count() == 2, "Enter cria item, Backspace no vazio apaga")
+        g.click(".tarefa [data-v=data]"); g.click(".nova .si")
+        ok("Escolha o dia" in g.inner_text(".nova .erro"), "escolher data sem dia avisa em vez de criar sem prazo")
         g.fill(".nova input[placeholder^='ex.: sexta']", "quando der")
         g.click(".nova .si")
         g.wait_for_selector(".nova .erro >> text=não entendi a data")
@@ -384,7 +388,23 @@ try:
         g.keyboard.press("Escape")
         g.click(".bnova")
         ok(g.locator(".nova h4").inner_text() == "Nova tarefa", "+ Nova abre o formulário completo (Rápida é outro botão)")
-        g.keyboard.press("Escape")
+        # tipo, prazo, criticidade e lembrete pelos botões
+        g.click(".tarefa [data-v=compra]"); g.click(".tarefa [data-v=amanha]"); g.fill(".tarefa input[type=time]", "09:15"); g.click(".tarefa [data-v=critica]")
+        lem = []
+        for _ in range(4): lem.append(g.inner_text(".tarefa .lem")); g.click(".tarefa .lem")
+        ok(lem == ["sem lembrete", "🔔 na hora do prazo", "🔔 1 dia antes", "sem lembrete"], f"lembrete alterna em 3 estados {lem}")
+        g.fill(".nova input[placeholder^='O que precisa']", "Comprar toner"); g.screenshot(path=SAIDA / "10b-nova-chips.png"); g.press(".nova input[placeholder^='O que precisa']", "Enter")
+        g.wait_for_selector("form.dlg", state="detached"); time.sleep(.4)
+        n = item("Comprar toner")
+        am = g.evaluate("(() => { const d = new Date(); d.setDate(d.getDate() + 1); return horaLocal(d).slice(0, 10); })()")
+        ok(n and (n["tipo"], n["prazo_em"], n["prioridade"], n["lembrete"]) == ("compra", am + "T09:15", "critica", 0), "botões gravam tipo, prazo, criticidade e lembrete")
+        # card antigo com lembrete fora dos 3 estados não perde o valor ao editar
+        g.evaluate("id => api(`/api/itens/${id}/editar`, { mudancas: { lembrete: '15' } }).then(() => { ultimo = ''; return atualizar(); })", n["id"])
+        card("Comprar toner").hover(); card("Comprar toner").locator(".ed").click()
+        ok(g.inner_text(".tarefa .lem") == "🔔 15 min antes" and g.locator(".tarefa [aria-pressed=true]").evaluate_all("a => a.map(b => b.dataset.v)") == ["compra", "amanha", "critica"],
+           "Editar abre com as escolhas do card")
+        g.fill(".nova input[placeholder^='O que precisa']", "Comprar toner preto"); g.click(".nova .si"); g.wait_for_selector("form.dlg", state="detached"); time.sleep(.4)
+        ok(item("Comprar toner preto")["lembrete"] == 15, "editar o título mantém lembrete de 15 min")
         # ---- pastas: criar, usar, apagar ----
         g.keyboard.press("Escape")
         g.click(".fold.mais")
@@ -430,21 +450,21 @@ try:
         g.click('[data-alvo="casa"]')
         ok(g.input_value("#busca") == "" and g.locator("h2:text-is('Casa')").count() == 1, "trocar de pasta limpa a busca")
 
-        # Editar: texto abaixo do título e prazo pelo calendário (dia + hora); apagar o dia tira o prazo
+        # Editar: texto abaixo do título e prazo pelo calendário (dia + hora); “sem prazo” tira
         te = g.locator("#vista article.c h3").first.inner_text()
         card(te).hover(); card(te).locator("button.ed").click()
         g.fill("form.dlg textarea", "ligar antes\nlevar documentos")
-        g.fill("form.dlg input[type=date]", "2026-12-10"); g.fill("form.dlg input[type=time]", "14:30")
+        g.click(".tarefa [data-v=data]"); g.fill("form.dlg input[type=date]", "2027-12-10"); g.fill("form.dlg input[type=time]", "14:30")
         g.click(".nova .si"); g.wait_for_selector("form.dlg", state="detached"); time.sleep(.4)
-        ok(item(te)["detalhe"] == "ligar antes\nlevar documentos" and item(te)["prazo_em"] == "2026-12-10T14:30", "Editar grava texto e prazo do calendário")
+        ok(item(te)["detalhe"] == "ligar antes\nlevar documentos" and item(te)["prazo_em"] == "2027-12-10T14:30", "Editar grava texto e prazo do calendário")
         ok(card(te).locator(".det").inner_text().startswith("ligar antes"), "texto aparece abaixo do título")
         g.screenshot(path=SAIDA / "16-texto-no-card.png")
         card(te).hover(); card(te).locator("button.ed").click()
-        ok(g.input_value("form.dlg input[type=date]") == "2026-12-10" and g.input_value("form.dlg input[type=time]") == "14:30", "Editar abre com o dia e a hora do prazo")
-        g.click("form.dlg .semprazo")
-        ok(g.input_value("form.dlg input[type=date]") == "" and g.locator("form.dlg .semprazo").is_hidden(), "× tirar o prazo limpa dia e hora")
+        ok(g.input_value("form.dlg input[type=date]") == "2027-12-10" and g.input_value("form.dlg input[type=time]") == "14:30", "Editar abre com o dia e a hora do prazo")
+        g.locator(".tarefa .opc", has_text="sem prazo").click()
+        ok(g.input_value("form.dlg input[type=date]") == "" and g.locator("form.dlg input[type=date]").is_hidden(), "“sem prazo” limpa e esconde dia e hora")
         g.click(".nova .si"); g.wait_for_selector("form.dlg", state="detached"); time.sleep(.4)
-        ok(item(te)["prazo_em"] is None, "salvar sem dia tira o prazo")
+        ok(item(te)["prazo_em"] is None, "salvar com “sem prazo” tira o prazo")
         # copiar (Ctrl+C na seleção) e Colar: o texto volta a virar cards iguais
         ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=URL)
         tc = g.eval_on_selector_all("#vista article.c h3", "a=>a.map(e=>e.textContent)")[:2]

@@ -74,7 +74,6 @@ main{margin-left:248px;padding:calc(18px + var(--topo,0px)) 28px 100px;max-width
 .c:hover,.c:focus-within{border-color:var(--txt)}
 .c.alta{background:var(--raise);border-left:4px solid var(--sig)}
 .c.critica{background:var(--raise);border-left:4px solid var(--late)}
-.semprazo{display:block;margin:-4px 0 8px;padding:4px 0;background:none;border:0;color:var(--late);font:500 13px var(--mono);cursor:pointer}.semprazo[hidden]{display:none}
 .c.media{border-left:4px solid var(--med)}.c.baixa{border-left:4px solid var(--low)}
 .media .sig{color:var(--med)}.media .sig .on{background:var(--med)}.baixa .sig{color:var(--low)}.baixa .sig .on{background:var(--low)}
 /* cor por tipo: faixa no topo + rótulo; a borda esquerda continua sendo da criticidade */
@@ -188,16 +187,24 @@ main{margin-left:248px;padding:calc(18px + var(--topo,0px)) 28px 100px;max-width
 
 .veu{position:fixed;inset:0;background:rgba(5,6,4,.72);z-index:45}
 .dlg{position:fixed;left:50%;top:30%;transform:translateX(-50%);width:min(380px,calc(100vw - 36px));background:var(--txt);color:var(--ink);z-index:46;padding:18px 16px 12px}
-.dlg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto}.dlg.nova{top:calc(12px + var(--topo,0px))} /* ponytail: top 6vh + max-height 100vh = botão OK saía da tela; 12px deixa a caixa inteira dentro */
+.dlg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto}.dlg.nova{top:calc(12px + var(--topo,0px))} /* app.js/encaixaDlg refaz top e max-height pela área visível (teclado, faixa do topo) */
 .dlg h4{font-size:23px;font-weight:700}.dlg p{font-size:15px;margin:7px 0 14px;overflow-wrap:anywhere}
 .dlg div{display:flex;justify-content:flex-end;gap:8px}.dlg button{height:44px;padding:0 14px;font:700 14px var(--mono)}
 .dlg .no{border:1px solid var(--ink)}.dlg .si{background:#c8102e;color:#fff}
-/* janela Nova tarefa: visual escuro (classe v2 aplicada sempre) */
-.dlg.nova.v2{background:var(--panel);color:var(--txt);border:1px solid var(--line)}
-.dlg.nova.v2 label span,.dlg.nova.v2 .ckl>span{color:var(--mute)}
-.dlg.nova.v2 input,.dlg.nova.v2 select,.dlg.nova.v2 textarea{background:var(--raise);border-color:var(--line);color:var(--txt)}
-.dlg.nova.v2 button:not(.si){background:var(--raise);color:var(--txt);border-color:var(--mute)}
-.dlg.nova.v2 .erro{color:#ff7a8a}
+/* janela Nova tarefa/Editar: escura, escolhas em botões em cima, rodapé sempre visível */
+.dlg.tarefa{width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--txt);border:1px solid var(--line);padding-bottom:0;color-scheme:dark}
+.dlg.tarefa h4{margin-bottom:8px}.dlg.tarefa label span,.dlg.tarefa .ckl>span,.tarefa .grupo>span{color:var(--mute)}
+.dlg.tarefa input,.dlg.tarefa select,.dlg.tarefa textarea{background:var(--raise);border-color:var(--line);color:var(--txt)}
+.dlg.tarefa .li input:checked+input{color:var(--mute)}.dlg.tarefa .li input[type=checkbox]{accent-color:var(--ok)}
+.dlg.tarefa button:not(.si){background:var(--raise);color:var(--txt);border-color:var(--mute)}
+.dlg.tarefa .grupo{display:block;margin-bottom:10px}.tarefa .grupo>span{display:block;font:12.5px var(--mono);margin-bottom:3px}
+.dlg.tarefa .opcs{flex-wrap:wrap;justify-content:flex-start;gap:6px}
+.dlg.tarefa .opc,.dlg.tarefa .lem{height:38px;padding:0 10px;border:1px solid var(--mute);font:13px var(--mono)}.dlg.tarefa .lem{width:100%}.dlg.tarefa .lem:disabled{opacity:.45;cursor:default}
+.dlg.tarefa .opc[aria-pressed=true]:not(.si){--c:var(--sig);background:var(--c);border-color:var(--c);color:var(--ink);font-weight:700}
+.dlg.tarefa .opc[data-v=critica][aria-pressed=true]:not(.si){--c:var(--late)}.dlg.tarefa .opc[data-v=media][aria-pressed=true]:not(.si){--c:var(--med)}.dlg.tarefa .opc[data-v=baixa][aria-pressed=true]:not(.si){--c:var(--ok)}
+.dlg.tarefa .opc:focus-visible,.dlg.tarefa .lem:focus-visible{outline:2px solid var(--txt);outline-offset:2px}
+.dlg.tarefa .rodape{position:sticky;bottom:0;z-index:1;flex-wrap:wrap;margin:0 -16px;padding:10px 16px 12px;background:var(--panel);border-top:1px solid var(--line)}
+.dlg.tarefa .erro{width:100%;margin:0;color:#ff7a8a}.dlg.tarefa .erro:empty{display:none}
 
 @media (max-width:760px),(hover:none){
   #nav{width:68px;overflow-y:auto}
@@ -223,7 +230,7 @@ main{margin-left:248px;padding:calc(18px + var(--topo,0px)) 28px 100px;max-width
   .sig{padding:8px 0 8px 10px}
   #toast{left:78px;right:8px;bottom:70px;max-width:none}
   #barra{left:78px;right:8px;bottom:70px;max-width:none}#barra button{min-height:44px;padding:0 8px}
-  .com-barra #toast{bottom:186px}.dlg{top:8%}.c.sel::after{display:none}
+  .com-barra #toast{bottom:186px}.dlg{top:8%}.dlg.tarefa .opcs{gap:4px}.dlg.tarefa .opc{height:42px;padding:0 7px;font-size:12px}.c.sel::after{display:none}
   #ia{left:78px;right:8px;bottom:70px;width:auto}
   #fab{right:8px;bottom:10px;width:52px;height:52px}
   .lista{grid-template-columns:minmax(0,1fr)}

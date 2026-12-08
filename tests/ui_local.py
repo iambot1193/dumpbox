@@ -84,6 +84,19 @@ with sync_playwright() as p:
     g.locator(".tour button", has_text="Sair").click()
     ok(g.locator(".tour, .furo").count() == 0, "Sair fecha o tutorial")
     g.click(".rapida .fx")
+    # Nova tarefa com check-list longa: Criar inteiro na tela no topo e no fim da rolagem, também com pouca altura (teclado aberto)
+    g.click(".bnova")
+    for i in range(14): g.click(".tarefa .addli"); g.keyboard.type(f"item {i}")
+    for alt in (844, 420):
+        g.set_viewport_size({"width": 390, "height": alt}); time.sleep(.3)
+        for y in (0, 99999):
+            r = g.evaluate("""y => { const f = document.querySelector('.tarefa'); f.scrollTop = y; const b = f.querySelector('.si'), r = b.getBoundingClientRect(), t = f.getBoundingClientRect().top;
+              const em = v => document.elementFromPoint(r.left + r.width / 2, v) === b;
+              return { ok: em(r.top + 2) && em(r.bottom - 2) && r.bottom <= innerHeight && t >= document.getElementById('prep').offsetHeight && f.scrollWidth <= f.clientWidth, b: r.bottom, t }; }""", y)
+            ok(r["ok"], f"Criar 100% visível (altura {alt}, rolagem {'fim' if y else 'topo'}) {r}")
+    g.set_viewport_size({"width": 390, "height": 844}); g.evaluate("document.querySelector('.tarefa').scrollTop = 0"); time.sleep(.2)
+    g.screenshot(path=Path(tempfile.gettempdir()) / "dumpbox-nova-celular.png")
+    g.locator(".tarefa .no").click()
 
     g.fill("#txt", "comprar pilhas\nAA e AAA")
     g.click("#guardar")

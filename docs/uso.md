@@ -57,7 +57,7 @@ comprar café
 - **Hoje:** atrasados e prazos do dia, de todas as pastas.
 - **Pastas:** cada uma é uma grade de 4 colunas. Arraste o card para qualquer célula e aumente pelo canto (até 4x4). No celular, segure 300 ms antes de arrastar; a grade vira lista.
 - **+ Nova pasta:** nome e descrição do que entra nela. A IA passa a usar a pasta na hora. Ao apagar uma pasta, você escolhe para onde vão os itens (outra pasta ou Lixeira). A pasta Outro não pode ser apagada.
-- **+ Nova:** cria uma tarefa à mão, sem IA, com prazo em texto livre.
+- **+ Nova:** cria uma tarefa à mão, sem IA. Escolha tipo, prazo, criticidade e lembrete nos botões e depois escreva ([detalhes](#novidades-08122026)).
 - **Criticidade:** crítica, alta, média, baixa. A regra sugere pelo prazo; só você marca crítica, e o que você marca não é recalculado. Há filtro por nível.
 - **Revisar:** notas pendentes ou que falharam.
 - **Lixeira:** itens excluídos. **Restaurar**, **Apagar de vez** ou **Esvaziar** (pedem confirmação e não têm volta).
@@ -108,7 +108,7 @@ Sem o PC ligado, o celular ainda guarda notas e envia depois, mas não mostra os
 ## Novidades (18/11/2026)
 - **Tutorial guiado:** abre no 1º acesso (depois pelo "ajuda" da lateral). Destaca a parte da tela e espera você fazer (guardar uma nota, criar pelo +, concluir); "Pular passo" segue sem fazer. A tela continua usável durante o tutorial.
 - **Texto do card:** campo abaixo do título no Nova/Editar; aparece no card e entra na busca.
-- **Prazo pelo calendário:** dia e hora (opcional) no Nova/Editar; o campo escrito ("sexta 14h") vale se preenchido. Apagar o dia tira o prazo.
+- **Prazo pelo calendário:** dia e hora (opcional) no Nova/Editar; o campo escrito ("sexta 14h") vale se preenchido. (Desde 08/12 ficam em "escolher data…"; para tirar o prazo, "sem prazo".)
 - **Avisos de atraso:** "ligar avisos" (lateral ou último passo do tutorial). Tarefa que passa do prazo vira notificação, uma vez por prazo. Só com o app aberto ou em segundo plano.
 - **Deslizar para concluir:** faixa verde atrás do card; ao passar do ponto fica marcada e o card sai deslizando.
 - **Copiar e colar cards:** ícone de copiar no card, ou "Copiar" na barra da seleção (Ctrl+C). Vai como texto pronto para WhatsApp: pasta em *negrito*, `☐ título` (feito: `✅ ~título~`), etiqueta em _itálico_ (tipo · criticidade · 📅 dd/mm/aaaa hh:mm · 🔁 repetição) e o texto do card recuado. "Colar" (ou Ctrl+V fora das caixas) cria um card por linha de qualquer texto; lê esse formato e o antigo `- [ ] Título (…)`; sem pasta vai para a pasta aberta.
@@ -116,7 +116,7 @@ Sem o PC ligado, o celular ainda guarda notas e envia depois, mas não mostra os
 - **Concluir pelo ✓:** o card risca, brilha em verde e some antes de gravar.
 
 ## Novidades (18/11/2026, tarde)
-- **Dois botões de criar:** **+ Nova** abre o formulário completo (pasta, prazo, texto, check-list, repetir). **⚡ Rápida** (laranja) abre uma linha no topo: escreva e Enter cria e já deixa pronta para a próxima; `Pagar luz @ sexta 14h` põe prazo; "mais opções" leva o título para o formulário completo. Esc ou ✕ fecha.
+- **Dois botões de criar:** **+ Nova** abre o formulário completo (tipo, prazo, criticidade, lembrete, texto, check-list, pasta, repetir). **⚡ Rápida** (laranja) abre uma linha no topo: escreva e Enter cria e já deixa pronta para a próxima; `Pagar luz @ sexta 14h` põe prazo; "mais opções" leva o título para o formulário completo. Esc ou ✕ fecha.
 - **Check-list:** no Nova/Editar, "+ item de check-list" cria um campo por item: Enter cria o próximo, Backspace no campo vazio apaga, × tira. No card vira caixinhas marcáveis com contador (☑ 2/5); marcar grava na hora, sem concluir o card. (Fica salvo no texto como linhas `[ ] item`; digitar assim também funciona.)
 - **Celular em 2 colunas:** cards de criticidade alta/crítica ocupam a linha toda; os outros, meia. Puxe o canto (riscos no canto de baixo) para a direita = inteiro, para a esquerda = meio, para baixo/cima = altura (1 a 4). O tamanho vale também no PC (inteiro no celular = largura 2+ lá).
 
@@ -129,6 +129,7 @@ Sem o PC ligado, o celular ainda guarda notas e envia depois, mas não mostra os
 - **Janela que cabe na tela:** Cancelar e Criar ficam fixos na base da janela de tarefa, sempre visíveis; o resto rola. A janela encolhe com o teclado do celular aberto e fica abaixo da faixa do topo.
 - **Aviso "Sem conexão com o servidor":** faixa escura com borda laranja embaixo, para não se confundir com a janela de tarefa.
 - **Versão do app:** aparece embaixo do logo na lateral (`v 1936ae9`, por exemplo). Passe o mouse para ver a data do build. No PC local aparece `v dev`.
+- **Não apareceu a versão nova?** Celular: feche o app de vez e abra de novo. PC: Ctrl+F5. Não limpe os dados do site: no modo celular isso apaga as notas (salve um backup antes).
 
 ## Backup no modo celular (demo do GitHub)
 - Os dados ficam só no navegador do aparelho. O app pede ao navegador armazenamento persistente (não apagar sozinho por falta de espaço), mas limpar os dados do site, trocar de celular ou de navegador ainda apaga.

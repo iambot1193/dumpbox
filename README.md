@@ -64,10 +64,10 @@ flowchart LR
 - **Criticidade** em 4 níveis (crítica, alta, média, baixa) e filtro por nível. A regra sugere pelo prazo; o que você marca à mão não é recalculado.
 - **Seleção múltipla:** clique, Ctrl+clique, Shift+clique, Shift+arrastar por cima dos cards, laço arrastando no vazio, Ctrl+A; ações em lote com um Desfazer. No celular, botão "Selecionar".
 - **Foto ou print de lista** (botão de câmera ou Ctrl+V): fica anexada como miniatura para você escrever instruções; linhas marcadas fecham itens que já existem, o resto vira item.
-- **Lembretes:** por tarefa (na hora, 15/30 min, 1 h ou 1 dia antes do prazo), lembrete diário num horário com a lista do dia e bipe; avisa com o app aberto ou em 2º plano.
+- **Lembretes:** por tarefa (na hora do prazo ou 1 dia antes), lembrete diário num horário com a lista do dia e bipe; avisa com o app aberto ou em 2º plano.
 - **Conectar celular por QR:** ⋯ mais → Conectar celular liga o `tailscale serve` e mostra o QR; no celular só falta a senha.
 - **Pelo Telegram/WhatsApp:** texto vira nota, `? pedido` fala com a IA, `/hoje` e `/desfazer`; lembretes chegam com o app fechado. Ligar: `PYTHONPATH=backend python -m dumpbox.canais.telegram` ([detalhes](docs/extras/)).
-- **+ Nova** cria tarefa à mão, sem IA. **Janela flutuante da IA** para perguntar e pedir mudanças (aplica na hora, com Desfazer; nunca apaga de vez).
+- **+ Nova** cria tarefa à mão, sem IA: primeiro tipo, prazo, criticidade e lembrete em botões, depois o texto. **Janela flutuante da IA** para perguntar e pedir mudanças (aplica na hora, com Desfazer; nunca apaga de vez).
 
 Os mockups que guiaram a tela estão em [`docs/mockups/`](docs/mockups/) (a escolhida foi a B2).
 

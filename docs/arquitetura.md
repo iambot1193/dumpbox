@@ -48,6 +48,10 @@ Limite: lista em várias linhas com o destino só na última tem as primeiras li
 - **Feito, Excluir, Restaurar, Mover e criticidade** passam por `POST /api/itens/editar`, o mesmo validador das ações da IA, com diário e aviso com Desfazer.
 - **Seleção múltipla:** clique marca um card (como no Explorer), Ctrl+clique soma ou tira, Shift+clique marca o intervalo (na ordem da tela), Shift + segurar sobre um card e passar o mouse marca cada card por onde passa (pincel, sem mover nada), segurar no espaço vazio e arrastar desenha um laço que marca os cards tocados (com Ctrl/Shift, soma), Ctrl+A marca todos, Esc limpa e Delete manda para a Lixeira. No celular, o botão "Selecionar" faz o toque marcar. A barra aplica Feito, Mover, Criticidade ou Excluir em todos (`POST /api/itens/editar` com `ids`: tudo ou nada, um Desfazer). Arrastar um card marcado leva a seleção inteira para a pasta.
 - **+ Nova:** tarefa criada à mão, sem IA (`POST /api/itens`). Prazo em texto livre ("sexta 14h") pelas mesmas regras; criticidade automática pelo prazo ou escolhida.
+  - **Escolher antes de escrever (08/12/2026):** `novaTarefa` (app.js, criar e editar) começa por botões de tipo, prazo, criticidade e lembrete. Entre três caminhos prototipados (passo a passo em 3 telas, botões no topo, escrever e receber sugestão), ficou o de botões: decide antes, numa tela só. O foco inicial é o tipo, não o título, para o teclado do celular não cobrir as escolhas.
+  - **Lembrete em 3 estados** (sem, na hora, 1 dia antes) só na tela: `item.lembrete` continua em minutos (0 a 10080) e valores antigos são mantidos ao editar.
+  - **Rodapé fixo** (`position:sticky`) e `encaixaDlg` (`visualViewport` + `--topo`): Cancelar/Criar ficam visíveis com check-list longa, teclado aberto e faixa do topo.
+  - Um visual só (escuro, classe `tarefa`). O seletor de visuais 1/2/3 foi um teste do mesmo dia e saiu.
 - **Lixeira:** Excluir arquiva. "Apagar de vez" e "Esvaziar" pedem confirmação, removem o item e o diário dele e reescrevem a nota original sem o texto apagado (ou apagam a nota, se era o último item).
 
 ### Janela flutuante da IA

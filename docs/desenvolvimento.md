@@ -98,7 +98,8 @@ Mede JSON válido, nº de itens, tipo, contexto, prazo e latência p50. Ao mudar
 - **Pastas:** vêm da tabela `pasta` (cache `db.PASTAS`). Nunca fixe a lista no código; o enum do JSON Schema é montado a cada chamada.
 - **Datas e prioridade:** só em `rules.py`, nunca pedir ao modelo. Cubra o caso em `tests/test_rules.py`.
 - **Nova ação da IA:** adicione em `chat.Acao`, `_COLUNA` (whitelist de coluna) e `validar`. Toda ação precisa passar pelo diário para ter Desfazer; apagar de vez nunca é ação da IA.
-- **PWA:** ao mudar arquivos do casco, suba a versão `V` em `web/sw.js` para o celular pegar a nova.
+- **PWA:** ao mudar arquivos do casco, suba a versão `V` em `web/sw.js` para o celular pegar a nova. Arquivo novo carregado pelo `index.html` entra em `CASCO`.
+- **Janela de tarefa:** `novaTarefa` (app.js) + `.dlg.tarefa` (index.html). Escolha única em botões: `chips(rotulo, lista, padrao, aoMudar)`, com `.value` como num select. Estados do lembrete: `estadosLem`. Todo diálogo `.dlg.nova` passa por `encaixaDlg`, que define `top` e `max-height` pela área visível: mudar só o CSS não tem efeito. `ui_browser.py` cobre os botões; `ui_local.py`, o Criar visível com check-list longa e tela baixa.
 
 ## Backup do banco
 
@@ -116,7 +117,7 @@ python -c "import sqlite3; s=sqlite3.connect('data/private/dumpbox.db'); d=sqlit
 - Local: `.\build.ps1` gera `dist\dumpbox.exe` (PyInstaller, venv em `.venv`).
 - CI: `git tag v1.0 && git push --tags` dispara `.github/workflows/release.yml`, que roda os testes, gera o exe e anexa à release.
 - Site (GitHub Pages): todo push na `master` que mexa em `web/**` publica o app (`.github/workflows/pages.yml`). Antes de publicar, o próprio workflow grava `web/versao.js` com o SHA curto e a data do build; o arquivo do repo fica com `sha: "dev"`, então o PC local mostra `v dev`. Não edite `versao.js` à mão. Se o deploy falhar com "Found 0 artifact(s)" (o GitHub ainda não listou o artefato), o workflow espera 30 s e tenta de novo.
-- Janelas de diálogo (`.dlg`): a janela de tarefa usa `encaixaDlg` (app.js) para caber na área visível, com a faixa do topo (`--topo`) descontada. Mudança de altura: revise também `.dlg.nova` no CSS (index.html).
+- Depois do push, confira o resultado: `gh run list --workflow=pages.yml --limit 1` e o SHA em `https://iambot1193.github.io/dumpbox/versao.js`. Push feito não é site no ar.
 
 ## Regras do repositório
 

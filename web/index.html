@@ -188,7 +188,7 @@ main{margin-left:248px;padding:calc(18px + var(--topo,0px)) 28px 100px;max-width
 
 .veu{position:fixed;inset:0;background:rgba(5,6,4,.72);z-index:45}
 .dlg{position:fixed;left:50%;top:30%;transform:translateX(-50%);width:min(380px,calc(100vw - 36px));background:var(--txt);color:var(--ink);z-index:46;padding:18px 16px 12px}
-.dlg{max-height:calc(100vh - 24px);overflow:auto}.dlg.nova{top:max(12px,6vh)}
+.dlg{max-height:calc(100vh - 24px);overflow:auto}.dlg.nova{top:12px} /* ponytail: top 6vh + max-height 100vh = botão OK saía da tela; 12px deixa a caixa inteira dentro */
 .dlg h4{font-size:23px;font-weight:700}.dlg p{font-size:15px;margin:7px 0 14px;overflow-wrap:anywhere}
 .dlg div{display:flex;justify-content:flex-end;gap:8px}.dlg button{height:44px;padding:0 14px;font:700 14px var(--mono)}
 .dlg .no{border:1px solid var(--ink)}.dlg .si{background:#c8102e;color:#fff}

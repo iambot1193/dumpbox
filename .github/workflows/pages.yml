@@ -17,6 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: versão do build
+        run: |
+          echo "window.DUMPBOX_VERSAO = { sha: '${GITHUB_SHA::7}', data: '$(date -u +%F)' };" > web/versao.js
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }
       - id: d

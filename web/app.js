@@ -1047,7 +1047,7 @@ function desenhaNav() {
     return b;
   };
   const logo = el("div", "logo"), longo = el("span", "longo"), curto = el("span", "curto");
-  longo.append("dump", el("u", "", "box"), "_"); curto.append("d", el("u", "", "b"), "_"); logo.append(longo, curto);
+  longo.append("dump", el("u", "", "box"), "_"); curto.append("d", el("u", "", "b"), "_"); const versao = el("span", "v", "v " + (window.DUMPBOX_VERSAO?.sha || "dev")); versao.title = "build " + (window.DUMPBOX_VERSAO?.data || "local"); logo.append(longo, curto, versao);
   if (window.DUMPBOX_PC) {  // celular conectado: selo com o nome do PC (sem rede, o aviso do topo diz "sem conexão")
     const s = el("span", "pcok", "PC: " + window.DUMPBOX_PC.replace(/^https?:\/\//, "").split(".")[0]);
     s.title = "Conectado a " + window.DUMPBOX_PC; logo.append(s);

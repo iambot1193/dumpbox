@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;background:none;border:0;display:inline-flex;a
 .fold .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fold.mais{color:var(--mute);font-size:15px;justify-content:flex-start;gap:8px}.fold.mais .nm{color:var(--sig);font:700 18px var(--mono)}
 .dlg p:not(.erro){margin:4px 0 8px}
-.logo{font:700 24px var(--mono);padding:16px 18px 12px}.logo u{text-decoration:none;color:var(--sig)}.logo .curto{display:none}
+.logo{font:700 24px var(--mono);padding:16px 18px 12px}.logo u{text-decoration:none;color:var(--sig)}.logo .curto{display:none}.logo .v{display:block;font:400 10.5px var(--mono);color:var(--mute);margin-top:2px}
 .pcok{display:block;margin-top:4px;font:500 11px var(--mono);color:var(--ok)}.pcok::before{content:"● "}
 .qr{background:#fff;padding:8px;width:min(260px,70vw);margin:8px auto}.qr svg{display:block;width:100%;height:auto}
 .lb{font:12.5px var(--mono);color:var(--mute);padding:12px 18px 6px;display:flex;justify-content:space-between}
@@ -188,7 +188,7 @@ main{margin-left:248px;padding:calc(18px + var(--topo,0px)) 28px 100px;max-width
 
 .veu{position:fixed;inset:0;background:rgba(5,6,4,.72);z-index:45}
 .dlg{position:fixed;left:50%;top:30%;transform:translateX(-50%);width:min(380px,calc(100vw - 36px));background:var(--txt);color:var(--ink);z-index:46;padding:18px 16px 12px}
-.dlg{max-height:calc(100vh - 24px);overflow:auto}.dlg.nova{top:12px} /* ponytail: top 6vh + max-height 100vh = botão OK saía da tela; 12px deixa a caixa inteira dentro */
+.dlg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto}.dlg.nova{top:12px} /* ponytail: top 6vh + max-height 100vh = botão OK saía da tela; 12px deixa a caixa inteira dentro */
 .dlg h4{font-size:23px;font-weight:700}.dlg p{font-size:15px;margin:7px 0 14px;overflow-wrap:anywhere}
 .dlg div{display:flex;justify-content:flex-end;gap:8px}.dlg button{height:44px;padding:0 14px;font:700 14px var(--mono)}
 .dlg .no{border:1px solid var(--ink)}.dlg .si{background:#c8102e;color:#fff}
@@ -281,6 +281,7 @@ main{margin-left:248px;padding:calc(18px + var(--topo,0px)) 28px 100px;max-width
   <div id="iamini" hidden></div>
   <button id="fab" aria-label="Assistente"><svg class="i"><use href="#chat"/></svg></button>
 </section>
+<script src="versao.js"></script>
 <script src="local.js"></script>
 <script src="app.js"></script>
 </body></html>

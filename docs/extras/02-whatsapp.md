@@ -45,6 +45,20 @@ Falta para fechar (só do lado da conta Meta, nada no código):
 4. Opcional: forma de pagamento (`141006`), só para lembretes fora da janela de 24 h, junto com o template.
 5. Depois do teste, `tailscale funnel --https=443 off` e em seguida `tailscale serve --bg 8000` (o off apaga também o acesso do celular pela tailnet). O Funnel deixa a tela de login aberta para a internet, então fica desligado fora do teste.
 
+## Plano para fechar (portfólio, 26/11/2026)
+
+Vale terminar: bot de WhatsApp é pedido comum de freelance, o código já está pronto e falta
+só a prova real da resposta. Hoje o README só mostra teste com mock.
+
+1. **Perfil Business, até 30 min:** seguir os passos 1-3 acima. Se a Meta pedir site ou CNPJ
+   que não existem, parar e ir para o passo 2.
+2. **Plano B, Evolution:** `extras/evolution/docker-compose.yml`, parear por QR com um **chip
+   secundário** (risco de bloqueio, ver "Qual API usar"). Não precisa de perfil Business nem de Funnel.
+3. **Em qualquer caminho:** gravar um GIF de uns 15 s (nota no celular → `anotado ✓` → card no
+   dumpbox) e pôr no README, trocando "testado só com mock" pelo caminho que funcionou.
+
+Fora deste plano: template para lembrete fora da janela de 24 h e verificação da empresa (`141010`).
+
 ## Objetivo
 As mesmas quatro funções do bot do Telegram (nota, lembrete, `?` para a IA e
 comandos), só que no WhatsApp. **Zero lógica nova**: o canal chama `canais/base.tratar`
